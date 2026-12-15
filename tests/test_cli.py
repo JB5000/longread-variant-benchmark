@@ -39,5 +39,30 @@ class TestCli(unittest.TestCase):
         self.assertIn("missing required column", res.stderr)
 
 
+    def test_region_filter_and_details(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(lambda: __import__("shutil").rmtree(tmp, ignore_errors=True))
+        (tmp / "calls.tsv").write_text(
+            "chrom\tpos\ttype\tregion\nchr1\t100\tSNP\tcore\nchr1\t200\tSNP\tdifficult\n"
+        )
+        (tmp / "truth.tsv").write_text(
+            "chrom\tpos\ttype\tregion\nchr1\t100\tSNP\tcore\nchr1\t300\tSNP\tcore\n"
+        )
+        env = dict(os.environ)
+        src = str(Path(__file__).resolve().parents[1] / "src")
+        env["PYTHONPATH"] = src + os.pathsep + env.get("PYTHONPATH", "")
+        res = subprocess.run(
+            [sys.executable, "-m", "longread_benchmark",
+             "--calls", str(tmp / "calls.tsv"), "--truth", str(tmp / "truth.tsv"),
+             "--region", "core", "--details"],
+            capture_output=True, text=True, env=env, timeout=30,
+        )
+        self.assertEqual(res.returncode, 0, res.stderr)
+        out = json.loads(res.stdout)
+        self.assertEqual(out["n_calls"], 1)
+        self.assertEqual(out["false_positives"], [])
+        self.assertEqual(out["missed"], [["chr1", 300, "SNP"]])
+
+
 if __name__ == "__main__":
     unittest.main()
