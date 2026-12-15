@@ -1,0 +1,43 @@
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+
+class TestCli(unittest.TestCase):
+    def run_cli(self, calls_text, truth_text):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(lambda: __import__("shutil").rmtree(tmp, ignore_errors=True))
+        (tmp / "calls.tsv").write_text(calls_text)
+        (tmp / "truth.tsv").write_text(truth_text)
+        env = dict(os.environ)
+        src = str(Path(__file__).resolve().parents[1] / "src")
+        env["PYTHONPATH"] = src + os.pathsep + env.get("PYTHONPATH", "")
+        return subprocess.run(
+            [sys.executable, "-m", "longread_benchmark",
+             "--calls", str(tmp / "calls.tsv"), "--truth", str(tmp / "truth.tsv")],
+            capture_output=True, text=True, env=env, timeout=30,
+        )
+
+    def test_end_to_end_json_summary(self):
+        calls = "chrom\tpos\ttype\nchr1\t100\tSNP\nchr1\t200\tSNP\n"
+        truth = "chrom\tpos\ttype\nchr1\t100\tSNP\nchr1\t300\tSNP\n"
+        res = self.run_cli(calls, truth)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        out = json.loads(res.stdout)
+        self.assertEqual(out["overall"]["tp"], 1)
+        self.assertEqual(out["overall"]["fp"], 1)
+        self.assertEqual(out["overall"]["fn"], 1)
+        self.assertEqual(out["by_type"]["SNP"]["recall"], 0.5)
+
+    def test_bad_input_exits_nonzero_with_error(self):
+        res = self.run_cli("chrom\tpos\nchr1\t100\n", "chrom\tpos\ttype\nchr1\t100\tSNP\n")
+        self.assertEqual(res.returncode, 2)
+        self.assertIn("missing required column", res.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()
