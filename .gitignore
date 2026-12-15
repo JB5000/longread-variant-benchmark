@@ -1,0 +1,15 @@
+# Real data stays local until it is chosen and documented as public.
+data/raw/
+data/interim/
+results/
+
+# Internal working documents, never published here.
+HANDOFF.md
+EXECUTION_PLAN.md
+NOTES_INTERNAL.md
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
