@@ -1,0 +1,4 @@
+chrom	pos	type
+chr1	100	SNP
+chr1	300	INDEL
+chr2	500	SV

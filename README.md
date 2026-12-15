@@ -1,10 +1,14 @@
 # Long-read Variant Benchmark
 
-**Status: design stage.** No dataset has been downloaded and no
-pipeline has been run yet. This file records the question and the
-selection criteria the first version will follow, and it will be
-replaced by the full plain-language README (question, data, command,
-results, limitations) once the first benchmark runs end to end.
+**Status: skeleton stage.** A minimal benchmark skeleton exists and
+runs end to end on the tiny synthetic example in `examples/` (invented
+positions, not real data): it reads calls and truth TSV files and
+prints precision/recall/F1 counts as JSON, with unit tests. No real
+dataset has been downloaded and no HG002/GIAB benchmark has been run
+yet. This file records the question and the selection criteria the
+first real version will follow, and it will be replaced by the full
+plain-language README (question, data, command, results, limitations)
+once the first real benchmark runs end to end.
 
 ## Question
 
@@ -32,7 +36,8 @@ and where does it fail, by variant type and by difficult region?
 
 ## Limitations
 
-- No dataset has been downloaded and no benchmark has been run yet.
-  Nothing in this repository is a result.
+- No real dataset has been downloaded and no HG002/GIAB benchmark has
+  been run yet. The only run so far is the synthetic example, and its
+  numbers are not results.
 - Benchmark numbers only describe agreement with the GIAB truth on
   HG002, not accuracy on any other genome.
