@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "longread-variant-benchmark"
+version = "0.1.0"
+description = "Long-read variant calling benchmark against a truth set: precision, recall and F1 by variant type and region."
+requires-python = ">=3.10"
+authors = [
+    { name = "João Bentes" },
+]
+
+[project.scripts]
+longread-benchmark = "longread_benchmark.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
