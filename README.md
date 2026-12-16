@@ -2,8 +2,11 @@
 
 **Status: skeleton stage.** A minimal benchmark skeleton exists and
 runs end to end on the tiny synthetic example in `examples/` (invented
-positions, not real data): it reads calls and truth TSV files and
-prints precision/recall/F1 counts as JSON, with unit tests. No real
+positions, not real data): it reads calls and truth TSV files,
+optionally filters by region, lists false positives and missed
+variants on request, and prints precision/recall/F1 counts as JSON.
+Fourteen unit tests pass locally and in GitHub Actions, and the
+package installs with its own `longread-benchmark` command. No real
 dataset has been downloaded and no HG002/GIAB benchmark has been run
 yet. This file records the question and the selection criteria the
 first real version will follow, and it will be replaced by the full
