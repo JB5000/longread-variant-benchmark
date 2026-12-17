@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+title: "Long-read Variant Benchmark"
+message: "Please cite this repository as:"
+authors:
+  - family-names: "Bentes"
+    given-names: "João"
+abstract: "Long-read variant calling benchmark against the GIAB truth on public HG002 HiFi data: precision, recall, cost and failure modes by variant type and difficult region. Design stage."
+repository-code: "https://github.com/JB5000/longread-variant-benchmark"
+license: "MIT"
+url: "https://github.com/JB5000/longread-variant-benchmark"
