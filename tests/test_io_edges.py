@@ -44,5 +44,24 @@ class ReadVariantTsvEdgeTests(unittest.TestCase):
             self.assertIn(":3:", str(ctx.exception))
 
 
+class WhitespaceTests(unittest.TestCase):
+    def test_fields_and_region_filter_are_stripped(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = write(
+                tmp,
+                "chrom\tpos\ttype\tregion\n"
+                " chr1 \t 10 \t snv \t core \n"
+                "chr1\t20\tindel\tdifficult\n",
+            )
+            self.assertEqual(
+                read_variant_tsv(path),
+                {"SNV": {("chr1", 10)}, "INDEL": {("chr1", 20)}},
+            )
+            self.assertEqual(
+                read_variant_tsv(path, region="core"),
+                {"SNV": {("chr1", 10)}},
+            )
+
+
 if __name__ == "__main__":
     unittest.main()
