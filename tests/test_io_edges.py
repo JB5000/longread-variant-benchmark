@@ -63,5 +63,23 @@ class WhitespaceTests(unittest.TestCase):
             )
 
 
+class EmptyAndCrlfTests(unittest.TestCase):
+    def test_completely_empty_file_is_a_missing_columns_error(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = write(tmp, "")
+            with self.assertRaises(ValueError) as ctx:
+                read_variant_tsv(path)
+            self.assertIn("missing required column", str(ctx.exception))
+
+    def test_crlf_line_endings_read_fine(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "variants.tsv"
+            path.write_bytes(b"chrom\tpos\ttype\r\nchr1\t10\tSNV\r\nchr1\t20\tindel\r\n")
+            self.assertEqual(
+                read_variant_tsv(path),
+                {"SNV": {("chr1", 10)}, "INDEL": {("chr1", 20)}},
+            )
+
+
 if __name__ == "__main__":
     unittest.main()
