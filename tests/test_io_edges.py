@@ -81,5 +81,20 @@ class EmptyAndCrlfTests(unittest.TestCase):
             )
 
 
+class RowToleranceTests(unittest.TestCase):
+    def test_whitespace_only_row_is_skipped(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = write(tmp, "chrom\tpos\ttype\nchr1\t10\tSNV\n\t\t\nchr1\t20\tINDEL\n")
+            self.assertEqual(
+                read_variant_tsv(path),
+                {"SNV": {("chr1", 10)}, "INDEL": {("chr1", 20)}},
+            )
+
+    def test_extra_fields_in_a_row_are_tolerated(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = write(tmp, "chrom\tpos\ttype\nchr1\t10\tSNV\tEXTRA\tMORE\n")
+            self.assertEqual(read_variant_tsv(path), {"SNV": {("chr1", 10)}})
+
+
 if __name__ == "__main__":
     unittest.main()
