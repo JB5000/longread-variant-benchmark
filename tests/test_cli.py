@@ -90,5 +90,34 @@ class TestCliArgs(unittest.TestCase):
         self.assertIn("--truth", res.stderr)
 
 
+class TestCliDetailsEmptyAndMissingFile(unittest.TestCase):
+    def test_details_on_perfect_match_are_empty_lists(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(lambda: __import__("shutil").rmtree(tmp, ignore_errors=True))
+        text = "chrom\tpos\ttype\nchr1\t100\tSNP\nchr1\t200\tINDEL\n"
+        (tmp / "calls.tsv").write_text(text)
+        (tmp / "truth.tsv").write_text(text)
+        res = _run_module([
+            "--calls", str(tmp / "calls.tsv"),
+            "--truth", str(tmp / "truth.tsv"),
+            "--details",
+        ])
+        self.assertEqual(res.returncode, 0, res.stderr)
+        out = json.loads(res.stdout)
+        self.assertEqual(out["false_positives"], [])
+        self.assertEqual(out["missed"], [])
+
+    def test_missing_calls_file_exits_two_with_error(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(lambda: __import__("shutil").rmtree(tmp, ignore_errors=True))
+        (tmp / "truth.tsv").write_text("chrom\tpos\ttype\nchr1\t100\tSNP\n")
+        res = _run_module([
+            "--calls", str(tmp / "nao_existe.tsv"),
+            "--truth", str(tmp / "truth.tsv"),
+        ])
+        self.assertEqual(res.returncode, 2)
+        self.assertTrue(res.stderr.startswith("error:"), res.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()
