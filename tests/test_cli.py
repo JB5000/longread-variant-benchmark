@@ -64,5 +64,31 @@ class TestCli(unittest.TestCase):
         self.assertEqual(out["missed"], [["chr1", 300, "SNP"]])
 
 
+def _run_module(args):
+    env = dict(os.environ)
+    src = str(Path(__file__).resolve().parents[1] / "src")
+    env["PYTHONPATH"] = src + os.pathsep + env.get("PYTHONPATH", "")
+    return subprocess.run(
+        [sys.executable, "-m", "longread_benchmark", *args],
+        capture_output=True, text=True, env=env, timeout=30,
+    )
+
+
+class TestCliArgs(unittest.TestCase):
+    def test_help_lists_all_flags(self):
+        res = _run_module(["--help"])
+        self.assertEqual(res.returncode, 0, res.stderr)
+        for flag in ("--calls", "--truth", "--region", "--details"):
+            self.assertIn(flag, res.stdout)
+
+    def test_missing_truth_argument_exits_two(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(lambda: __import__("shutil").rmtree(tmp, ignore_errors=True))
+        (tmp / "calls.tsv").write_text("chrom\tpos\ttype\nchr1\t100\tSNP\n")
+        res = _run_module(["--calls", str(tmp / "calls.tsv")])
+        self.assertEqual(res.returncode, 2)
+        self.assertIn("--truth", res.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()
