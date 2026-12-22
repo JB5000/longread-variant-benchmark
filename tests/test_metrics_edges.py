@@ -46,5 +46,18 @@ class TypeUnionTests(unittest.TestCase):
         self.assertEqual(summary["by_type"]["INDEL"]["fp"], 1)
 
 
+class EmptySummarizeTests(unittest.TestCase):
+    def test_summarize_of_empty_inputs_is_all_zero(self) -> None:
+        summary = summarize({}, {})
+        self.assertEqual(summary["n_calls"], 0)
+        self.assertEqual(summary["n_truth"], 0)
+        self.assertEqual(summary["by_type"], {})
+        self.assertEqual(
+            summary["overall"],
+            {"tp": 0, "fp": 0, "fn": 0, "precision": 0.0, "recall": 0.0, "f1": 0.0},
+        )
+        self.assertEqual(metrics_by_type({}, {}), {})
+
+
 if __name__ == "__main__":
     unittest.main()
